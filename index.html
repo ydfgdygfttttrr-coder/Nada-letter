@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>For Nada — A Letter from Yahia</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Amiri:ital,wght@0,400;0,700;1,400&family=Lora:ital,wght@0,400;0,600;1,400&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-deep: #120826;
+      --bg-mid: #241047;
+      --bg-soft: #3a196b;
+      --card-bg: rgba(252, 249, 255, 0.96);
+      --ink: #25163b;
+      --muted: #6c578a;
+      --accent: #7c3aed;
+      --border: rgba(124, 58, 237, 0.18);
+      --shadow: 0 24px 60px rgba(6, 3, 18, 0.55);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: radial-gradient(circle at 50% 18%, var(--bg-soft) 0%, var(--bg-mid) 48%, var(--bg-deep) 100%);
+      color: #f7f1ff;
+      font-family: 'Lora', Georgia, serif;
+      overflow-x: hidden;
+    }
+
+    html[dir="rtl"] body {
+      font-family: 'Amiri', 'Tajawal', serif;
+    }
+
+    #fireworksCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .stars-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background-image:
+        radial-gradient(1.5px 1.5px at 12% 18%, rgba(255,255,255,0.9), transparent),
+        radial-gradient(2px 2px at 28% 72%, rgba(243,210,139,0.85), transparent),
+        radial-gradient(1.2px 1.2px at 46% 24%, rgba(255,255,255,0.75), transparent),
+        radial-gradient(2.2px 2.2px at 67% 16%, rgba(233,213,255,0.95), transparent),
+        radial-gradient(1.4px 1.4px at 82% 38%, rgba(255,255,255,0.85), transparent),
+        radial-gradient(1.8px 1.8px at 90% 78%, rgba(243,210,139,0.75), transparent),
+        radial-gradient(1.2px 1.2px at 22% 90%, rgba(255,255,255,0.7), transparent),
+        radial-gradient(1.6px 1.6px at 56% 84%, rgba(216,180,254,0.8), transparent);
+      animation: twinkle 4.5s ease-in-out infinite alternate;
+    }
+
+    @keyframes twinkle {
+      0% { opacity: 0.55; }
+      100% { opacity: 1; }
+    }
+
+    .floating-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .float-item {
+      position: absolute;
+      bottom: -40px;
+      color: rgba(216, 180, 254, 0.35);
+      animation: floatUp linear infinite;
+    }
+
+    @keyframes floatUp {
+      0% { transform: translateY(0) scale(0.8); opacity: 0; }
+      15% { opacity: 0.7; }
+      85% { opacity: 0.4; }
+      100% { transform: translateY(-110vh) scale(1.15); opacity: 0; }
+    }
+
+    .stage {
+      position: relative;
+      z-index: 10;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 18px 40px;
+    }
+
+    .envelope-view {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: opacity 0.55s ease, transform 0.55s ease;
+    }
+
+    .envelope-view.hidden {
+      opacity: 0;
+      transform: translateY(-20px) scale(0.95);
+      pointer-events: none;
+      position: absolute;
+    }
+
+    .envelope-wrapper {
+      position: relative;
+      width: min(350px, 90vw);
+      height: 250px;
+      border-radius: 18px;
+      background: linear-gradient(145deg, #4c1d95 0%, #3b0764 60%, #2e1065 100%);
+      box-shadow: 0 24px 55px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(216, 180, 254, 0.25);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding-bottom: 22px;
+      cursor: pointer;
+    }
+
+    .envelope-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 56%;
+      background: linear-gradient(180deg, #6d28d9 0%, #4c1d95 100%);
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      z-index: 2;
+      filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.35));
+    }
+
+    .year-pill {
+      position: absolute;
+      top: 14px;
+      right: 16px;
+      z-index: 6;
+      padding: 4px 11px;
+      border-radius: 999px;
+      border: 1px dashed rgba(255, 255, 255, 0.45);
+      background: rgba(18, 8, 38, 0.28);
+      font-family: 'Tajawal', sans-serif;
+      font-size: 12px;
+      letter-spacing: 0.12em;
+      color: #f3e8ff;
+    }
+
+    .heart-seal {
+      position: absolute;
+      top: 41%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 74px;
+      height: 74px;
+      border-radius: 50%;
+      border: none;
+      background: radial-gradient(circle at 32% 30%, #f5f3ff 0%, #c4b5fd 42%, #7c3aed 100%);
+      box-shadow: 0 0 28px rgba(192, 132, 252, 0.85), 0 8px 20px rgba(0, 0, 0, 0.45);
+      z-index: 7;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      color: #ffffff;
+      cursor: pointer;
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: translate(-50%, -50%) scale(1); box-shadow: 0 0 24px rgba(192, 132, 252, 0.8); }
+      50% { transform: translate(-50%, -50%) scale(1.08); box-shadow: 0 0 38px rgba(216, 180, 254, 1); }
+    }
+
+    .recipient-badge {
+      position: relative;
+      z-index: 6;
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .sealed-label {
+      font-family: 'Tajawal', sans-serif;
+      font-size: 10px;
+      letter-spacing: 0.28em;
+      color: rgba(233, 213, 255, 0.82);
+      text-transform: uppercase;
+      margin-bottom: 2px;
+    }
+
+    .recipient-name {
+      font-family: 'Alex Brush', cursive;
+      font-size: 48px;
+      line-height: 1;
+      color: #ffffff;
+      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.5);
+    }
+
+    .tap-hint {
+      margin-top: 22px;
+      font-size: 14px;
+      letter-spacing: 0.04em;
+      color: rgba(233, 213, 255, 0.88);
+      text-align: center;
+    }
+
+    .letter-view {
+      display: none;
+      width: min(640px, 95vw);
+      background: var(--card-bg);
+      color: var(--ink);
+      border-radius: 24px;
+      padding: 34px 26px 32px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      position: relative;
+      animation: fadeUp 0.65s ease forwards;
+    }
+
+    .letter-view.visible {
+      display: block;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .letter-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 22px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .letter-tag {
+      font-family: 'Tajawal', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: var(--accent);
+      text-transform: uppercase;
+    }
+
+    .lang-btn {
+      border: 1px solid var(--accent);
+      background: rgba(124, 58, 237, 0.08);
+      color: var(--accent);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-family: 'Tajawal', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .lang-btn:hover {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .letter-title {
+      font-family: 'Alex Brush', cursive;
+      font-size: 46px;
+      line-height: 1.1;
+      color: var(--accent);
+      margin: 0 0 18px;
+      text-align: center;
+    }
+
+    html[dir="rtl"] .letter-title {
+      font-family: 'Amiri', serif;
+      font-size: 34px;
+      font-weight: 700;
+    }
+
+    .letter-body p {
+      font-size: 16.5px;
+      line-height: 1.85;
+      margin: 0 0 16px;
+      color: var(--ink);
+    }
+
+    html[dir="rtl"] .letter-body p {
+      font-size: 19px;
+      line-height: 1.95;
+    }
+
+    .letter-sign {
+      margin-top: 26px;
+      padding-top: 16px;
+      border-top: 1px dashed var(--border);
+      text-align: end;
+    }
+
+    .sign-note {
+      font-size: 14px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .sign-name {
+      font-family: 'Alex Brush', cursive;
+      font-size: 40px;
+      color: var(--accent);
+      line-height: 1;
+    }
+
+    html[dir="rtl"] .sign-name {
+      font-family: 'Amiri', serif;
+      font-size: 30px;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="fireworksCanvas"></canvas>
+  <div class="stars-layer"></div>
+  <div class="floating-layer" id="floatingLayer"></div>
+
+  <main class="stage">
+    <section class="envelope-view" id="envelopeView">
+      <div class="envelope-wrapper" id="openEnvelope">
+        <div class="envelope-flap"></div>
+        <div class="year-pill">2027</div>
+        <button class="heart-seal" type="button" aria-label="Open letter">♥</button>
+        <div class="recipient-badge">
+          <div class="sealed-label">Sealed for</div>
+          <div class="recipient-name">Nada</div>
+        </div>
+      </div>
+      <p class="tap-hint" id="tapHint">Tap the glowing heart to open your letter</p>
+    </section>
+
+    <article class="letter-view" id="letterView">
+      <div class="letter-topbar">
+        <span class="letter-tag" id="letterTag">New Year 2027</span>
+        <button class="lang-btn" id="langBtn" type="button">ترجمة للعربية</button>
+      </div>
+
+      <h1 class="letter-title" id="letterTitle">Dear Nada,</h1>
+
+      <div class="letter-body" id="letterBody">
+        <p>As 2027 begins, the first thing I want to say is simply thank you for being in my life.</p>
+        <p>I love you deeply — for the warmth you bring into my days, for the peace I feel when I think of you, and for turning ordinary moments into memories I keep close.</p>
+        <p>Having you beside me makes every tomorrow feel brighter, and I am endlessly grateful for your heart, your presence, and everything you are.</p>
+        <p>Here is to a year full of love, answered prayers, soft mornings, and every happiness you deserve.</p>
+      </div>
+
+      <div class="letter-sign">
+        <div class="sign-note" id="signNote">With all my love and gratitude,</div>
+        <div class="sign-name" id="signName">Yahia</div>
+      </div>
+    </article>
+  </main>
+
+  <script>
+    const envelopeView = document.getElementById('envelopeView');
+    const letterView = document.getElementById('letterView');
+    const openEnvelope = document.getElementById('openEnvelope');
+    const langBtn = document.getElementById('langBtn');
+    const letterTag = document.getElementById('letterTag');
+    const letterTitle = document.getElementById('letterTitle');
+    const letterBody = document.getElementById('letterBody');
+    const signNote = document.getElementById('signNote');
+    const signName = document.getElementById('signName');
+
+    let isArabic = false;
+
+    const content = {
+      en: {
+        dir: 'ltr',
+        lang: 'en',
+        btn: 'ترجمة للعربية',
+        tag: 'New Year 2027',
+        title: 'Dear Nada,',
+        paragraphs: [
+          'As 2027 begins, the first thing I want to say is simply thank you for being in my life.',
+          'I love you deeply — for the warmth you bring into my days, for the peace I feel when I think of you, and for turning ordinary moments into memories I keep close.',
+          'Having you beside me makes every tomorrow feel brighter, and I am endlessly grateful for your heart, your presence, and everything you are.',
+          'Here is to a year full of love, answered prayers, soft mornings, and every happiness you deserve.'
+        ],
+        signNote: 'With all my love and gratitude,',
+        signName: 'Yahia'
+      },
+      ar: {
+        dir: 'rtl',
+        lang: 'ar',
+        btn: 'Read in English',
+        tag: 'بداية 2027',
+        title: 'ندى حبيبتي،',
+        paragraphs: [
+          'مع بداية 2027، أول شيء حبيت نقوله هو شكراً من القلب لأنكِ موجودة في حياتي.',
+          'أحبّكِ بصدق وعمق؛ للدفء اللي تزرعيه في أيامي، وللطمأنينة اللي نحسها غير كي نذكرك، ولأنكِ تحوّلي اللحظات العادية إلى ذكريات غالية.',
+          'وجودكِ في حياتي يخلي كل غدٍ أجمل وأقرب، وأنا ممتن بلا حدود لقلبكِ، ولحضوركِ، ولكل ما أنتِ عليه.',
+          'يارب يكون عام مليء بالحب، والدعوات المستجابة، والصباحات الهادئة، وكل فرح تستحقينه.'
+        ],
+        signNote: 'بكل حبي وامتناني،',
+        signName: 'يحيى'
+      }
+    };
+
+    openEnvelope.addEventListener('click', () => {
+      envelopeView.classList.add('hidden');
+      letterView.classList.add('visible');
+      launchBurst(window.innerWidth / 2, window.innerHeight / 3, 40);
+    });
+
+    langBtn.addEventListener('click', () => {
+      isArabic = !isArabic;
+      const data = isArabic ? content.ar : content.en;
+      document.documentElement.setAttribute('dir', data.dir);
+      document.documentElement.setAttribute('lang', data.lang);
+      langBtn.textContent = data.btn;
+      letterTag.textContent = data.tag;
+      letterTitle.textContent = data.title;
+      letterBody.innerHTML = data.paragraphs.map(p => `<p>${p}</p>`).join('');
+      signNote.textContent = data.signNote;
+      signName.textContent = data.signName;
+    });
+
+    const floatingLayer = document.getElementById('floatingLayer');
+    const symbols = ['♥', '✦', '•'];
+    for (let i = 0; i < 16; i++) {
+      const el = document.createElement('span');
+      el.className = 'float-item';
+      el.textContent = symbols[i % symbols.length];
+      el.style.left = Math.random() * 100 + 'vw';
+      el.style.fontSize = (10 + Math.random() * 16) + 'px';
+      el.style.animationDuration = (9 + Math.random() * 10) + 's';
+      el.style.animationDelay = (-Math.random() * 12) + 's';
+      floatingLayer.appendChild(el);
+    }
+
+    const canvas = document.getElementById('fireworksCanvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    function launchBurst(x, y, count = 26) {
+      const colors = ['#c084fc', '#e9d5ff', '#f3d28b', '#a855f7', '#ffffff'];
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + Math.random() * 0.2;
+        const speed = 1.2 + Math.random() * 2.8;
+        particles.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          life: 1,
+          decay: 0.012 + Math.random() * 0.015,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          size: 1.5 + Math.random() * 2
+        });
+      }
+    }
+
+    setInterval(() => {
+      launchBurst(
+        canvas.width * (0.15 + Math.random() * 0.7),
+        canvas.height * (0.12 + Math.random() * 0.35),
+        22
+      );
+    }, 2400);
+
+    function animate() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles = particles.filter(p => p.life > 0);
+      for (const p of particles) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.02;
+        p.life -= p.decay;
+        ctx.globalAlpha = Math.max(p.life, 0);
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      requestAnimationFrame(animate);
+    }
+    animate();
+  </script>
+</body>
+</html>
